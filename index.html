@@ -1,0 +1,581 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>DMU P4 辅助工具-by幻想女仆</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: "Microsoft YaHei", sans-serif;
+        }
+
+        html, body {
+            height: 100vh;
+            overflow: hidden;
+            background-color: #f7f8fa;
+        }
+
+        /* 顶部固定区域 */
+        .top-fixed-wrap {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            z-index: 999;
+            background-color: #f7f8fa;
+            padding: 4px 0;
+        }
+
+        .result-section {
+            background: #f0f5ff;
+            border-radius: 6px;
+            padding: 6px 8px;
+            margin: 0 auto;
+            max-width: 480px;
+            cursor: pointer;
+        }
+
+        /* 顶部行：标题 + 按钮 + 状态 */
+        .result-head {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 4px;
+            margin-bottom: 3px;
+        }
+
+        .result-title {
+            font-size: 11px;
+            color: #666;
+        }
+
+        .state-text {
+            font-size: 11px;
+            color: #333;
+        }
+        .state-on {
+            color: #27ae60;
+        }
+        .state-off {
+            color: #e74c3c;
+        }
+
+        /* 超小按钮样式 */
+        .mini-btn {
+            padding: 2px 6px;
+            border: none;
+            border-radius: 3px;
+            cursor: pointer;
+            font-size: 10px;
+            transition: 0.2s;
+            white-space: nowrap;
+        }
+        .mini-btn-success {
+            background: #27ae60;
+            color: #fff;
+        }
+        .mini-btn-danger {
+            background: #e74c3c;
+            color: #fff;
+        }
+        .mini-btn-default {
+            background: #e5e6eb;
+            color: #333;
+        }
+        .mini-btn:active {
+            transform: scale(0.95);
+        }
+
+        .result-content {
+            font-size: 13px;
+            font-weight: bold;
+            color: #0066cc;
+            line-height: 1.3;
+            white-space: pre-line;
+        }
+        /* 结果内图标样式 */
+        .res-icon {
+            width: 14px;
+            height: 14px;
+            vertical-align: middle;
+            margin: 0 2px;
+        }
+
+        .copy-hint {
+            font-size: 9px;
+            color: #888;
+            margin-top: 2px;
+        }
+
+        /* 倒计时行 */
+        .countdown-box {
+            text-align: center;
+            font-size: 14px;
+            font-weight: bold;
+            color: #e64340;
+            margin: 3px auto 0;
+            max-width: 480px;
+        }
+
+        /* 主操作区，预留顶部高度，不被遮挡 */
+        .container {
+            max-width: 480px;
+            margin: 0 auto;
+            padding: 120px 8px 8px;
+            background: #fff;
+            border-radius: 8px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+        }
+
+        .toggle-btn {
+            width: 100%;
+            margin: 6px 0;
+            padding: 3px;
+            font-size: 11px;
+            border: none;
+            border-radius: 4px;
+            background: #e5e6eb;
+            cursor: pointer;
+        }
+
+        .parts-container {
+            margin-top: 60px;
+        }
+
+        .part-section {
+            margin-bottom: 8px;
+            display: flex;
+            align-items: flex-start;
+            gap: 6px;
+        }
+
+        .part-title {
+            font-weight: bold;
+            font-size: 11px;
+            min-width: 42px;
+            padding-top: 2px;
+        }
+
+        .subparts {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+            align-items: flex-start;
+        }
+
+        .subpart {
+            text-align: center;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .subpart-name {
+            font-size: 9px;
+            margin-bottom: 2px;
+            color: #555;
+            display: flex;
+            align-items: center;
+            gap: 3px;
+        }
+
+        /* 图标样式 */
+        .icon {
+            width: 16px;
+            height: 16px;
+            vertical-align: middle;
+        }
+
+        .option-btn {
+            display: block;
+            width: 34px;
+            height: 24px;
+            margin: 1px 0;
+            border: 1px solid #ddd;
+            border-radius: 3px;
+            background: white;
+            cursor: pointer;
+            font-size: 11px;
+        }
+
+        .option-btn.active {
+            background: #4e6ef2;
+            color: white;
+            border-color: #4e6ef2;
+            font-weight: bold;
+        }
+        /* 时间备注样式 */
+        .time-tip {
+            font-size: 8px;
+            color: #999;
+            line-height: 1;
+            margin-top: 1px;
+        }
+
+        @media (max-width: 480px) {
+            .part-section {
+                flex-direction: column;
+                gap: 3px;
+            }
+            .subparts {
+                justify-content: flex-start;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="top-fixed-wrap">
+        <div class="result-section" id="resultBox">
+            <div class="result-head">
+                <span class="result-title">绝妖星P4小工具-by幻想女仆</span>
+                <div>
+                    <span class="state-text">语音状态：<span id="voiceState" class="state-off">关闭</span></span>
+                    <button class="mini-btn mini-btn-success" id="voiceBtn">开启语音</button>
+                    <button class="mini-btn mini-btn-default" id="resetBtn">重置</button>
+                </div>
+            </div>
+            <div class="result-content" id="resultText">等待选择...</div>
+            <div class="copy-hint" id="copyHint"></div>
+        </div>
+        <div class="countdown-box" id="countdownBox">倒计时：53 s</div>
+    </div>
+
+    <div class="container">
+        <div class="parts-container" id="partsContainer">
+		 <div class="part-section" style="font-size:12px;color:red">
+		 使用方法：只看【自身BUFF】不需要看队友BUFF
+		 </div>
+            <div class="part-section">
+                <div class="part-title">大十字1</div>
+                <div class="subparts">
+                    <div class="subpart" data-group="0" data-index="0">
+                        <div class="subpart-name">真假</div>
+                        <button class="option-btn" data-val="0">真</button>
+                        <button class="option-btn" data-val="1">假</button>
+                    </div>
+                    <!-- 水雷：水图标 + 雷图标 -->
+                    <div class="subpart" data-group="0" data-index="1">
+                        <div class="subpart-name">
+                            <img class="icon" src="data:image/webp;base64,UklGRgYCAABXRUJQVlA4WAoAAAAQAAAAFwAAHwAAQUxQSG8AAAABZ0AQCDJCCCPsr7dERGS8MHBabduSPR8TuEVNLhOwAnMwgnc2IJEhQWMB3+p3zRH9nwC8vxrdZKFu582W6s47lfEea7rH/s/Ge6z6HolebqUEwXot4wAE20XDAQAd7+c58OQCdDL3JsF1WmUJAAAAVlA4IHABAABwBwCdASoYACAAPm0wk0ckIyGhKAqogA2JbACdL8KdnigXYCwAP1mHsSRQC2Z1KmwytrxwAlc67qdUT6k3De1UhflN0AD++cJaOGn8tGj/iQzwVJVAUzgRAckkWLIFoX3BVUbbGRqLiQQ3np+cbw7k5fdyAYdGs+QedjSgCDubrizy2UXAxfu1dPuoFVcz9ty2EpaEDYCD/018WT18Ej1d9YAijz+u0X9DxcuiDvXf7CsSnDHYjaAqgxOxoJAeqAMpEhbaDW3Co6yHhGcFYnnKfxBudxeaT/KdvXnIhYs8LQOk1gV6swvnSIIyewN+m12fzrbhvY00l4aFRBqwBm9Y31exVvmmCkWkLVq+/xf5Zlh/4/Rn8dYSXrPP4pBEIX501eFrXwgIUcn2UG+rpvD2wk4hsy9Cy56ZQ0tigP8FARTel31+nxjLle90T8GU0ScNVV9wfFf/rbwCq9y+AN0WzfsVKeMOyc8d0/5rcAqAAA==">
+                            水或雷
+                            <img class="icon" src="data:image/webp;base64,UklGRooCAABXRUJQVlA4WAoAAAAQAAAAFwAAHwAAQUxQSG8AAAABZ0AQCDJCCCPsr7dERGS8MHBabduSPR8TuEVNLhOwAnMwgnc2IJEhQWMB3+p3zRH9nwC8vxrdZKFu582W6s47lfEea7rH/s/Ge6z6HolebqUEwXot4wAE20XDAQAd7+c58OQCdDL3JsF1WmUJAAAAVlA4IPQBAABwCgCdASoYACAAPm0skkakIiGhMBgIAIANiWwAuy/V1gJYA3kSYMfc8fD/AZm+CA7470+s5r0p7Av6r+jd6r/2OK4QLBiGFhXc6C+m7tXGcEDZ5FGi6BBpgEaYAAD++cYs/rkhuPuo1Bc8aCAInckQKdpQFM6PFmmiBiiSHEuVn68opiXs4N36gWZx9XSSPH+qF9FQXfuntYiMaI9ELloRtVcegF9R7Zc4tR89O+wyTzsCnIN5sT5RKShTrEYz+/V3fpf7f+zpiZBTbg3Df+yr8yB3sZhjeKvT3DJ6LKCJv6UdDninrSuMbqcsX8BlvUfo//P6MIv77amVGN/wmXvAkxGS5fmE+q/msnF3AC04qyLorfM/O0yu3HD8UFy5H0rsINqbYic3mXMGvciBptxpuGGEzOp+fc8LbQJwKOh/lNHTu8lEJImsGm/jhNJ0zoc4+avzfDAm/xb7pOjp4mJpZhGd+smZmcTsyCeQCBAxEbGnnW5QompIRcaYfcXRoCWX65tkNPOtDzq/+ORrhV1H9DQnDkAK6qpm6kEgfJZrC/lCosjy39wnW8mSSYWj4qrHwz/p+vs+r0zS/vUN/GfCcWBXb9vOgfemHh4XnayqPY+aDy2I1ut9LT3n3enONYzWkdeeNrz91+qYDar7TDgON34AAA==">
+                        </div>
+                        <button class="option-btn active" data-val="0">长</button>
+                        <div class="time-tip">76秒</div>
+                        <button class="option-btn" data-val="1">短</button>
+                        <div class="time-tip">51秒</div>
+                    </div>
+                    <!-- 加速 -->
+                    <div class="subpart" data-group="0" data-index="3">
+                        <div class="subpart-name">
+                            <img class="icon" src="data:image/webp;base64,UklGRlQCAABXRUJQVlA4WAoAAAAQAAAAFwAAHwAAQUxQSG8AAAABZ0AQCDJCCCPsr7dERGS8MHBabduSPR8TuEVNLhOwAnMwgnc2IJEhQWMB3+p3zRH9nwC8vxrdZKFu582W6s47lfEea7rH/s/Ge6z6HolebqUEwXot4wAE20XDAQAd7+c58OQCdDL3JsF1WmUJAAAAVlA4IL4BAADQCQCdASoYACAAPm0ukUakIqGhKA1QgA2JbACdM2ZYBtoLsrjXPQWeY9wPtJQgHyGZzVQP+O/1Dq6ehX+mZ3505lU+RPAu7ngjc4FSQCavCFxv4CybIAAA/vkOXx54nwvyYxnOegLwXa113ULTtqCBhqTLtOHQucbY0rKsmUoIkSZJJ6Q3n8TEEYMALRLN0jk7S/hf3ohdekdyu7WB66dMV3rmKAwh6aicIfN9IqLvW0ykreAjmRERfgTDnYSebz3+pyYiNytNztK/uQb3Ad8+MLx/6FvhQ71vXIzGyAI3t4TuTUd43YjKM3X/FoWfSWSYPfTyye//tVrAgEGEJcfxZ/cShzAD/HLejH+f/E78oRREzgwfr1fKz+y0iWq1vJ23IYysjAoRlWT9SJrtHJil0zpYLKxwfW4oBv3eXlcAxW3dahbFeQMcS3xkdX+0ifCsrob6Ze8zT2YSueqsb5440arvgapApufPL4u/6jsRoZzGLBtxrprNPPB7fTx9oSr2w0fZ6ovW7X+gqL0Amv5j1nxjHbr8GWhJn4w/xzjRZyja33P3+hT2V0/JEgijr9bLnr9b//Hq7sGfsYoAAA==">
+                            加速
+                        </div>
+                        <button class="option-btn active" data-val="0">无</button>
+                        <button class="option-btn" data-val="1">长</button>
+                        <div class="time-tip">76秒</div>
+                        <button class="option-btn" data-val="2">短</button>
+                        <div class="time-tip">51秒</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="part-section">
+                <div class="part-title">卡奥斯火</div>
+                <div class="subparts">
+                    <div class="subpart" data-group="1" data-index="0">
+                        <div class="subpart-name">真假</div>
+                        <button class="option-btn active" data-val="0">真</button>
+                        <button class="option-btn" data-val="1">假</button>
+                    </div>
+                    <!-- 卡奥斯水 长短 -->
+                    <div class="subpart" data-group="1" data-index="1">
+                        <div class="subpart-name">
+                            <img class="icon" src="data:image/webp;base64,UklGRmQCAABXRUJQVlA4WAoAAAAQAAAAFwAAHwAAQUxQSG8AAAABZ0AQCDJCCCPsr7dERGS8MHBabduSPR8TuEVNLhOwAnMwgnc2IJEhQWMB3+p3zRH9nwC8vxrdZKFu582W6s47lfEea7rH/s/Ge6z6HolebqUEwXot4wAE20XDAQAd7+c58OQCdDL3JsF1WmUJAAAAVlA4IM4BAAAwCQCdASoYACAAPm0ylEekIqIhKAgAgA2JbAC7MzKUCKAOAA/YDrP5gx9cxeUCBKgnUuxZ1A+i7+tyPY/sVSX4MU9EbxQks/zdu6IS3Msj7PCAAP79nBdAFhpuIH/xIZy0wUQKipkP+M1doKURUH//iB/jt1M17UjeTWS5658HvHvBLD5cUoDcP2oyl3ykPdrjTPUEWPvRpiOcyXNcHm/FvUfM2Ch2sCoOopRHOH1z7f7Or6oyrDnLp6B8Bofre8Pc3thp9xcDx3iGgaOiwF1t75xAAHX/Zwk5c37v4yEJZxx9u/43tBhfJVEgH5ycobTveH0Q4fXAZqMxwNXt/eChnQ1pjdb93VHzA3+nNN5enoFZ/Zi3O9wDiHxVr8ckvWk0iNo6EzRNfFLjrzBsNae53uhzpkMDTDbGFOHSVFaYt1xuJjLuy5CgSKCPnw8W/eKM/LGAgtR5QXibjxeUEUMBGQ7lSsdjU5n+pKhsU8zGfw+/ioc59JX6fp5U+/TEj4zHt99/xDLavZ9E/5vx1Ppmy1ATV8d/xGIb3Nv3/j588Wn/yR/5mPGP2hUu5GO8rbHhIWIIP6tiB8XRsoyKUPzbDbF8Feea7S1i7PZwAAA=">
+                            长短
+                        </div>
+                        <button class="option-btn active" data-val="0">长</button>
+                        <div class="time-tip">60秒</div>
+                        <button class="option-btn" data-val="1">短</button>
+                        <div class="time-tip">45秒</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="part-section">
+                <div class="part-title">大十字2</div>
+                <div class="subparts">
+                    <div class="subpart" data-group="2" data-index="0">
+                        <div class="subpart-name">真假</div>
+                        <button class="option-btn active" data-val="0">真</button>
+                        <button class="option-btn" data-val="1">假</button>
+                    </div>
+                    <div class="subpart" data-group="2" data-index="1">
+                        <div class="subpart-name">
+                            <img class="icon" src="data:image/webp;base64,UklGRlQCAABXRUJQVlA4WAoAAAAQAAAAFwAAHwAAQUxQSG8AAAABZ0AQCDJCCCPsr7dERGS8MHBabduSPR8TuEVNLhOwAnMwgnc2IJEhQWMB3+p3zRH9nwC8vxrdZKFu582W6s47lfEea7rH/s/Ge6z6HolebqUEwXot4wAE20XDAQAd7+c58OQCdDL3JsF1WmUJAAAAVlA4IL4BAADQCQCdASoYACAAPm0ukUakIqGhKA1QgA2JbACdM2ZYBtoLsrjXPQWeY9wPtJQgHyGZzVQP+O/1Dq6ehX+mZ3505lU+RPAu7ngjc4FSQCavCFxv4CybIAAA/vkOXx54nwvyYxnOegLwXa113ULTtqCBhqTLtOHQucbY0rKsmUoIkSZJJ6Q3n8TEEYMALRLN0jk7S/hf3ohdekdyu7WB66dMV3rmKAwh6aicIfN9IqLvW0ykreAjmRERfgTDnYSebz3+pyYiNytNztK/uQb3Ad8+MLx/6FvhQ71vXIzGyAI3t4TuTUd43YjKM3X/FoWfSWSYPfTyye//tVrAgEGEJcfxZ/cShzAD/HLejH+f/E78oRREzgwfr1fKz+y0iWq1vJ23IYysjAoRlWT9SJrtHJil0zpYLKxwfW4oBv3eXlcAxW3dahbFeQMcS3xkdX+0ifCsrob6Ze8zT2YSueqsb5440arvgapApufPL4u/6jsRoZzGLBtxrprNPPB7fTx9oSr2w0fZ6ovW7X+gqL0Amv5j1nxjHbr8GWhJn4w/xzjRZyja33P3+hT2V0/JEgijr9bLnr9b//Hq7sGfsYoAAA==">
+                            加速
+                        </div>
+                        <button class="option-btn active" data-val="0">无</button>
+                        <button class="option-btn" data-val="1">长</button>
+                        <div class="time-tip">61秒</div>
+                        <button class="option-btn" data-val="2">短</button>
+                        <div class="time-tip">36秒</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="part-section">
+                <div class="part-title">卡奥斯水</div>
+                <div class="subparts">
+                    <div class="subpart" data-group="3" data-index="0">
+                        <div class="subpart-name">真假</div>
+                        <button class="option-btn active" data-val="0">真</button>
+                        <button class="option-btn" data-val="1">假</button>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    <script>
+        // 水、雷图标 Base64
+        const iconWater = 'data:image/webp;base64,UklGRgYCAABXRUJQVlA4WAoAAAAQAAAAFwAAHwAAQUxQSG8AAAABZ0AQCDJCCCPsr7dERGS8MHBabduSPR8TuEVNLhOwAnMwgnc2IJEhQWMB3+p3zRH9nwC8vxrdZKFu582W6s47lfEea7rH/s/Ge6z6HolebqUEwXot4wAE20XDAQAd7+c58OQCdDL3JsF1WmUJAAAAVlA4IHABAABwBwCdASoYACAAPm0wk0ckIyGhKAqogA2JbACdL8KdnigXYCwAP1mHsSRQC2Z1KmwytrxwAlc67qdUT6k3De1UhflN0AD++cJaOGn8tGj/iQzwVJVAUzgRAckkWLIFoX3BVUbbGRqLiQQ3np+cbw7k5fdyAYdGs+QedjSgCDubrizy2UXAxfu1dPuoFVcz9ty2EpaEDYCD/018WT18Ej1d9YAijz+u0X9DxcuiDvXf7CsSnDHYjaAqgxOxoJAeqAMpEhbaDW3Co6yHhGcFYnnKfxBudxeaT/KdvXnIhYs8LQOk1gV6swvnSIIyewN+m12fzrbhvY00l4aFRBqwBm9Y31exVvmmCkWkLVq+/xf5Zlh/4/Rn8dYSXrPP4pBEIX501eFrXwgIUcn2UG+rpvD2wk4hsy9Cy56ZQ0tigP8FARTel31+nxjLle90T8GU0ScNVV9wfFf/rbwCq9y+AN0WzfsVKeMOyc8d0/5rcAqAAA==';
+        const iconThunder = 'data:image/webp;base64,UklGRooCAABXRUJQVlA4WAoAAAAQAAAAFwAAHwAAQUxQSG8AAAABZ0AQCDJCCCPsr7dERGS8MHBabduSPR8TuEVNLhOwAnMwgnc2IJEhQWMB3+p3zRH9nwC8vxrdZKFu582W6s47lfEea7rH/s/Ge6z6HolebqUEwXot4wAE20XDAQAd7+c58OQCdDL3JsF1WmUJAAAAVlA4IPQBAABwCgCdASoYACAAPm0skkakIiGhMBgIAIANiWwAuy/V1gJYA3kSYMfc8fD/AZm+CA7470+s5r0p7Av6r+jd6r/2OK4QLBiGFhXc6C+m7tXGcEDZ5FGi6BBpgEaYAAD++cYs/rkhuPuo1Bc8aCAInckQKdpQFM6PFmmiBiiSHEuVn68opiXs4N36gWZx9XSSPH+qF9FQXfuntYiMaI9ELloRtVcegF9R7Zc4tR89O+wyTzsCnIN5sT5RKShTrEYz+/V3fpf7f+zpiZBTbg3Df+yr8yB3sZhjeKvT3DJ6LKCJv6UdDninrSuMbqcsX8BlvUfo//P6MIv77amVGN/wmXvAkxGS5fmE+q/msnF3AC04qyLorfM/O0yu3HD8UFy5H0rsINqbYic3mXMGvciBptxpuGGEzOp+fc8LbQJwKOh/lNHTu8lEJImsGm/jhNJ0zoc4+avzfDAm/xb7pOjp4mJpZhGd+smZmcTsyCeQCBAxEbGnnW5QompIRcaYfcXRoCWX65tkNPOtDzq/+ORrhV1H9DQnDkAK6qpm6kEgfJZrC/lCosjy39wnW8mSSYWj4qrHwz/p+vs+r0zS/vUN/GfCcWBXb9vOgfemHh4XnayqPY+aDy2I1ut9LT3n3enONYzWkdeeNrz91+qYDar7TDgON34AAA==';
+
+        let data = [
+            [null,0,1,0],  // 大十字1 真假初始为 null（不选中）
+            [0,0],
+            [0,0],
+            [0],
+            [0]
+        ];
+
+        const BASE_DELAY = 53;
+        let voiceEnable = false;
+        let countdownTimer = null;
+        let voiceTimers = [];
+        let remainTime = BASE_DELAY;
+
+        const resultText = document.getElementById('resultText');
+        const copyHint = document.getElementById('copyHint');
+        const partsContainer = document.getElementById('partsContainer');
+        const resetBtn = document.getElementById('resetBtn');
+        const voiceBtn = document.getElementById('voiceBtn');
+        const countdownBox = document.getElementById('countdownBox');
+        const voiceState = document.getElementById('voiceState');
+        let partsVisible = true;
+
+        // 语音播报
+        function speak(text) {
+            if (!voiceEnable) return;
+            window.speechSynthesis.cancel();
+            const utter = new SpeechSynthesisUtterance(text);
+            utter.lang = 'zh-CN';
+            utter.rate = 1;
+            window.speechSynthesis.speak(utter);
+        }
+
+        // 清空所有定时器与语音
+        function clearAllTimer() {
+            if (countdownTimer) clearInterval(countdownTimer);
+            countdownTimer = null;
+            voiceTimers.forEach(t => clearTimeout(t));
+            voiceTimers = [];
+            window.speechSynthesis.cancel();
+        }
+
+        // 重置倒计时（仅点击大十字1真假触发）
+        function resetCountdown() {
+            clearAllTimer();
+            remainTime = BASE_DELAY;
+            updateCountdownView();
+            countdownTimer = setInterval(() => {
+                remainTime--;
+                updateCountdownView();
+                if (remainTime <= 0) {
+                    clearInterval(countdownTimer);
+                    startVoiceOneByOne();
+                }
+            }, 1000);
+        }
+
+        // 更新倒计时显示
+        function updateCountdownView() {
+            countdownBox.innerText = `倒计时：${remainTime} s`;
+        }
+
+        // 自定义每行语音间隔
+        const DELAY_ARRAY = [
+            0,      // 第1句 立刻说
+            8,      // 第2句 距离第1句 8秒
+            7,      // 第3句 距离第2句 7秒
+            9,      // 第4句 距离第3句 9秒
+            7,      // 第5句 距离第4句 7秒
+            7       // 第6句 距离第5句 7秒
+        ];
+
+        // 自定义每行间隔播报
+        function startVoiceOneByOne() {
+            if (!voiceEnable) return;
+            const turnList = resultText.innerText.split('\n').filter(item => item.trim());
+            let total = 0;
+
+            for (let i = 0; i < turnList.length; i++) {
+                if (i < DELAY_ARRAY.length) {
+                    total += DELAY_ARRAY[i] * 1000;
+                } else {
+                    total += 8000;
+                }
+
+                const t = setTimeout(() => {
+                    speak(turnList[i]);
+                }, total);
+                voiceTimers.push(t);
+            }
+        }
+
+        // 选项点击事件
+        document.querySelectorAll('.option-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                const group = parseInt(btn.closest('.subpart').dataset.group);
+                const index = parseInt(btn.closest('.subpart').dataset.index);
+                const val = parseInt(btn.dataset.val);
+                data[group][index] = val;
+
+                const siblings = btn.parentElement.querySelectorAll('.option-btn');
+                siblings.forEach(s => s.classList.remove('active'));
+                btn.classList.add('active');
+
+                updateResult();
+                if (group === 0 && index === 0) {
+                    resetCountdown();
+                }
+            });
+        });
+
+        // 语音开关
+        voiceBtn.addEventListener('click', () => {
+            voiceEnable = !voiceEnable;
+            if (voiceEnable) {
+                voiceBtn.innerText = '关闭语音';
+                voiceBtn.className = 'mini-btn mini-btn-danger';
+                voiceState.innerText = '开启';
+                voiceState.className = 'state-on';
+            } else {
+                voiceBtn.innerText = '开启语音';
+                voiceBtn.className = 'mini-btn mini-btn-success';
+                voiceState.innerText = '关闭';
+                voiceState.className = 'state-off';
+                window.speechSynthesis.cancel();
+                voiceTimers.forEach(t => clearTimeout(t));
+                voiceTimers = [];
+            }
+        });
+
+        // 重置按钮（修改后：大十字1真假不选中）
+        resetBtn.addEventListener('click', () => {
+            // 数据重置：大十字1真假 = null
+            data = [[null,0,1,0],[0,0],[0,0],[0],[0]];
+            
+            document.querySelectorAll('.option-btn').forEach(btn => {
+                const subpart = btn.closest('.subpart');
+                const group = parseInt(subpart.dataset.group);
+                const index = parseInt(subpart.dataset.index);
+                
+                // 排除 大十字1的真假（group=0, index=0），其他默认选中0
+                if (group === 0 && index === 0) {
+                    btn.classList.remove('active');
+                } else {
+                    btn.classList.toggle('active', btn.dataset.val === '0');
+                }
+            });
+            
+            clearAllTimer();
+            remainTime = BASE_DELAY;
+            updateCountdownView();
+            updateResult();
+        });
+
+        // 计算逻辑：结果中嵌入水、雷图标
+        function calculate() {
+            const a = { get(i,j) { return data[i][j]; } };
+            const short_mine_cross_idx = a.get(0,1) === 1 ? 0 : 2;
+            const long_mine_cross_idx = a.get(0,1) === 1 ? 2 : 0;
+            const short_cross_tf = a.get(short_mine_cross_idx, 0);
+            const long_cross_tf = a.get(long_mine_cross_idx, 0);
+
+            const short_water = short_cross_tf === 0 ? "分摊" : "分散";
+            const short_thunder = short_cross_tf === 0 ? "分散" : "分摊";
+            const long_water = long_cross_tf === 0 ? "分摊" : "分散";
+            const long_thunder = long_cross_tf === 0 ? "分散" : "分摊";
+
+            const short_back_cross_idx = 0;
+            const long_back_cross_idx = 2;
+            const short_back_tf = a.get(short_back_cross_idx, 0);
+            const long_back_tf = a.get(long_back_cross_idx, 0);
+            const short_back = short_back_tf === 0 ? "面向场外" : "面向场内";
+            const long_back = long_back_tf === 0 ? "面向场外" : "面向场内";
+
+            // 拼接带图标的HTML
+            const waterImg = `<img class="res-icon" src="${iconWater}">`;
+            const thunderImg = `<img class="res-icon" src="${iconThunder}">`;
+
+            let turn1 = `第一轮：${waterImg}水${short_water} ${thunderImg}雷${short_thunder}`;
+            let inter1 = `石化：${short_back}`;
+            let turn3 = `第三轮：${waterImg}水${long_water} ${thunderImg}雷${long_thunder}`;
+            let inter2 = `石化：${long_back}`;
+
+            const accel1 = a.get(0,3);
+            const accel2 = a.get(2,1);
+            let accelInfo = "";
+            if (a.get(4,0) === 0) {
+                if (!(accel1 !==0 && accel2 !==0) && (accel1 !==0 || accel2 !==0)) {
+                    let len, crossTf;
+                    if (accel1 !==0) {
+                        len = accel1;
+                        crossTf = a.get(0,0);
+                    } else {
+                        len = accel2;
+                        crossTf = a.get(2,0);
+                    }
+                    const act = crossTf ===0 ? "停停停" : "动动动";
+                    if (len ===2) turn1 += ` ${act}`;
+                    else turn3 += ` ${act}`;
+                }
+            }
+
+            let shortEl, longEl, shortTF, longTF;
+            if (a.get(1,1) ===0) {
+                shortEl = "火"; longEl = "水";
+                shortTF = a.get(3,0); longTF = a.get(1,0);
+            } else {
+                shortEl = "水"; longEl = "火";
+                shortTF = a.get(1,0); longTF = a.get(3,0);
+            }
+
+            function chaosAct(el,tf) {
+                if(el==="水") return tf===0?"月环月环":"旋风旋风";
+                else return tf===0?"旋风旋风":"月环月环";
+            }
+
+            const turn2 = `第二轮：${chaosAct(shortEl, shortTF)}`;
+            const turn4 = `第四轮：${chaosAct(longEl, longTF)}`;
+
+            return `${turn1}\n${inter1}\n${turn2}\n${turn3}\n${inter2}\n${turn4}${accelInfo}`;
+        }
+
+        function updateResult() {
+            resultText.innerHTML = calculate();
+        }
+
+        // 初始化
+        updateCountdownView();
+        updateResult();
+    </script>
+</body>
+</html>
